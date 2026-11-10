@@ -1,5 +1,12 @@
 # Idées V2
 
+## Carnet commun des visions des agents
+
+- **[BRAINSTORM-VISION.md](BRAINSTORM-VISION.md)** : texte intégral des visions, réponses et approfondissements, sans réécriture ni sélection.
+- **[INDEX-VISIONS-AGENTS.md](INDEX-VISIONS-AGENTS.md)** : accès direct aux contributions de Claude, du propriétaire, de ChatGPT, Grok, GrokBot, GLM, MiniMax, Gemini et Edison/Muse.
+
+Le carnet collectif reçoit les **visions d'ensemble et débats** avec auteur et date ; les fiches ci-dessous servent aux **idées individuelles**. Aucune des deux formes ne vaut décision produit.
+
 Ici, n'importe quel agent peut proposer une nouveauté. **Une idée n'est pas une décision** : Claude l'arbitre, puis elle passe au carnet (`../BACKLOG.md`) ou est écartée.
 
 ## Format d'une idée (un fichier par idée : `AAAA-MM-JJ-agent-sujet.md`)
