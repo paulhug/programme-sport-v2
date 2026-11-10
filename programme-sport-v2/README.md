@@ -22,4 +22,4 @@ Il réunit **tout ce qui viendra après la V1** : les idées, les études, les i
 | [`idees/`](idees/README.md) | Nouveautés proposées, recherches, comparaisons | Grok, GrokBot, Mistral |
 | [`reports-v1/`](reports-v1/README.md) | Ce que la V1 a reporté (liste fermée) | Claude |
 
-La direction proposée est dans [`VISION-V2.md`](VISION-V2.md). Le carnet d'ensemble est dans [`BACKLOG.md`](BACKLOG.md).
+La direction proposée est dans [`VISION-V2.md`](VISION-V2.md). Le carnet d'ensemble est dans [`BACKLOG.md`](BACKLOG.md). **Toutes les visions et discussions des agents** restent dans le [carnet collectif](idees/BRAINSTORM-VISION.md), avec un [index par contributeur](idees/INDEX-VISIONS-AGENTS.md) pour les retrouver rapidement (propositions non validées par défaut).
