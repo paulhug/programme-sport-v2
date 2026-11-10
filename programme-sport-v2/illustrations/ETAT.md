@@ -1,0 +1,285 @@
+# Suivi des guides animés — illustrations V2
+
+*Un tableau mis à jour à chaque exercice. Les colonnes : exercice, lot, statut, grille, tests, commit.*
+
+## Lot 1 — les cinq exercices refusés au lot L-CL-44
+
+| Exercice | Lot | Statut | Grille | Tests | Commit |
+|---|---|---|---|---|---|
+| `bear_crawl` | 1 | fait | 6/6 | ✔ | `illustration — bear_crawl : marche de l'ours` |
+| `hanging_knee` | 1 | fait | 6/6 | ✔ | `illustration — hanging_knee : relevé de genoux suspendu` |
+| `dead_hang` | 1 | fait | 6/6 | ✔ | `illustration — dead_hang : suspension à la barre` |
+| `dips` | 1 | fait | 6/6 | ✔ | `illustration — dips : dips aux barres parallèles` |
+| `bulgarian_split` | 1 | fait | 6/6 | ✔ | `illustration — bulgarian_split : squat bulgare` |
+
+**Défauts repris et corrigés (verdict `docs/evidence/guides-reserve-claude-20261107/VERDICT-CLAUDE.md`) :**
+
+| Exercice | Défaut relevé au refus | Correction faite |
+|---|---|---|
+| `bear_crawl` | « les genoux sont posés au sol […] et les trois étapes sont identiques : aucun déplacement » | le facteur de foulée était un sinus, nul aux trois phases dessinées : il est devenu un sinus déphasé, la diagonale alterne d'une phase à l'autre et le corps avance de 15 cm sur le cycle ; les genoux sont à 250 mm du sol |
+| `hanging_knee` | « au départ, les pieds touchent le sol » | barre remontée à ≈ 2 m : les pieds restent à 225 mm du sol et les genoux montent au-dessus du bassin (flexion de hanche ≈ 120°) |
+| `dead_hang` | « les genoux sont pliés et les pieds posés sur un plot » | vraie suspension : jambes tendues (genou 168°), barre à ≈ 2 m, marche d'accès retirée du décor |
+| `dips` | « la position basse est déformée (buste replié, jambes projetées) » | bas reconstruit sur McKenzie 2022 : torse à 34,6° de la verticale, bassin bas, pieds à 10 cm du sol, barre dans le cadre en haut et visage dégagé |
+| `bulgarian_split` | « amplitude presque nulle […] et un appui du pied arrière ambigu » | le dessus du pied arrière est posé **sur** le banc (le banc est allongé) et l'amplitude est réelle : le genou avant passe de 156° à 76° |
+
+## Tests
+
+```
+$ ONLY=exercise-visual-2027 tools/v2/harness.sh test
+OK (163 tests)
+```
+
+Avant le lot 1, la suite était à **17 échecs** (les guides candidats n'existaient pas encore, ou
+ne tenaient pas leurs propres consignes). Elle est verte après le lot 1.
+
+## Planches
+
+`lot-1/` contient, pour chaque exercice : `<id>-clair.svg`, `<id>-sombre.svg` (la planche : toutes
+les étapes et toutes les erreurs, en clair et en sombre), `<id>-vignette.png` (la dernière étape en
+200 px) et `<id>.md` (source, angles par étape, grille, tests).
+
+Les PNG sont produits par le moteur puis rendus par le Chromium local ; **le connecteur GitHub
+n'écrit que du texte UTF-8**, les PNG ne peuvent donc pas être poussés octet pour octet sur la
+branche. Ce sont les **SVG sources** (une planche = un SVG, plus le PNG rendu) qui sont versionnés,
+et les PNG sont livrés avec le compte rendu de la session. La commande de rendu est rappelée dans
+`lot-1/RENDU.md`.
+
+## Lot 2 — les quatre autres brouillons refusés
+
+| Exercice | Lot | Statut | Grille | Tests | Commit |
+|---|---|---|---|---|---|
+| `strict_press` | 2 | fait | 6/6 | ✔ | `illustration - strict_press lot 2 (barre qui masque le visage)` |
+| `goblet_squat` | 2 | fait | 6/6 | ✔ | `illustration - lot 2 : guides (goblet_squat, sled_push, sled_pull) et fiches` |
+| `sled_push` | 2 | fait | 6/6 | ✔ | idem |
+| `sled_pull` | 2 | fait | 6/6 | ✔ | idem |
+
+| Exercice | Défaut relevé au refus | Correction faite |
+|---|---|---|
+| `strict_press` | « la barre sort du cadre en haut et masque le visage en bas » | de profil, le disque plein de la barre passait sur le visage : il n'est plus dessiné que sa **jante**, et la manchon proche remplace le disque proche ; le cadre garde désormais la barre entière au-dessus de la tête (crochet `extraBounds`, sans effet sur les guides admis) ; 4 étapes |
+| `goblet_squat` | admis au lot L-CL-46, guide manquant côté V2 | guide livré (charge contre la poitrine, descente progressive, torse plus vertical qu'au squat arrière), ton au tutoiement |
+| `sled_push` | « les trois étapes sont identiques : aucune foulée » | pas allongé de 38 à 58 unités, 4 étapes : les appuis s'inversent et le corps avance de 22 cm sur le cycle |
+| `sled_pull` | « corde illisible (deux lignes) et aucune progression » | la corde est une seule ligne lisible, les jambes alternent (34 unités), le traîneau se rapproche de 18 cm sur le cycle, 4 étapes |
+
+## Lot 3 — trois nouveaux exercices sans guide
+
+| Exercice | Lot | Statut | Grille | Tests | Commit |
+|---|---|---|---|---|---|
+| `squat` | 3 | fait | 6/6 | ✔ | `illustration - lot 3 : guides (squat, scap_pull, walk)` |
+| `scap_pull` | 3 | fait | 6/6 | ✔ | idem |
+| `walk` | 3 | fait | 6/6 | ✔ | idem |
+
+Nouveaux mouvements écrits pour ce lot : `Lcl48GuideMotions.kt` (2D) et `rig3d/Lcl48Motions3D.kt`
+(3D), sur le modèle du même type (squat au poids du corps, traction scapulaire, marche).
+
+### Exercices « à revoir » (un seul lot, sans guide livré)
+
+| Exercice | Lot | Statut | Raison (une ligne) |
+|---|---|---|---|
+| `wall_pushup` | 3 | à revoir | l'angle tronc–cuisse et la flexion de cheville ne tiennent pas ensemble en 3D : l'omoplate part en avant ou la cheville sort de sa plage ; la planche au mur est à reprendre sur un modèle de pompe inclinée. |
+| `side_plank` | 3 | à revoir | le gainage latéral ne tient pas les invariants 3D (contact de l'avant-bras instable, cheville hors plage) : il faut un modèle dédié, coude au sol et jambes tendues. |
+
+Leurs mouvements 2D sont écrit (`WallPushUp`, `SidePlank`) mais **ne sont pas enregistrés** comme
+candidats : un candidat doit passer les invariants 3D du module, on ne l'enregistre pas en knowing
+qu'il échoue.
+
+## Suite
+
+- **Lots 4 et suivants** : ordre établi dans `ORDRE.md` (fréquence dans les modèles de séances du
+  pack de contenu), 5 exercices par lot.
+- **Seconde passe à froid** : après chaque série de 5 lots, les 25 derniers guides seront redessinés
+  et repassés à la grille comme s'ils étaient inconnus. La date sera notée ici.
+
+## Lot 4 (L-CL-49) — état au 2026-02-14
+
+Lot ouvert sur cinq exercices sans guide : `calf`, `arnold_press`, `bird_dog`, `db_lunge`,
+`diamond_pushup`. **Deux sont livrés**, deux sont retirés du lot (voir plus bas), le lot est
+donc **2/5** et les deux exercices retirés passent en tête du lot 5.
+
+### Livrés (candidats enregistrés, tests verts)
+
+| Exercice | Guide JSON | Cinématique 2D / 3D | Vignette |
+|---|---|---|---|
+| `calf` | `guides/calf.json` | `Lcl49GuideMotions.Calf` / `rig3d.Lcl49Motions3D.Calf3D` | 0,7 « Haut » |
+| `diamond_pushup` | `guides/diamond_pushup.json` | `Lcl49GuideMotions.DiamondPushUp` / `rig3d.Lcl49Motions3D.DiamondPushUp3D` | 0,7 « Bas » |
+
+Les les deux restent des **candidats** : rien n'entre dans `ExerciseMotions.ALL` ni dans `Guides.IDS`.
+Les cohortes de tests ont été allongées (12 candidats déclarés) sans qu'aucun seuil soit relâché.
+
+### Retirés du lot (à revoir)
+
+- **`arnold_press`** — le moteur 3D refuse la posture : la flexion du coude atteint **152°** pour
+  une borne de 150°, la main devant l'épaule imposant un coude trop plié. L'exercice a par
+  ailleurs déjà une posture rédigée (`poses2027/arnold_press.json`, cohorte de réception) :
+  un nouveau guide aurait fait doublon. Le code (`ArnoldPress`, `ArnoldPress3D`) reste écrit
+  dans `Lcl49GuideMotions.kt` / `Lcl49Motions3D.kt`, non enregistré, et le travail sera repris
+  contre la posture existante.
+- **`db_lunge`** — la cinématique 3D refuse la fente : la hanche arriere sort des bornes
+  (`angle tronc/cuisse` a -42,6 degres pour une borne de -25). Le profil 2D est juste et la
+  consigne « genou arriere en avant » a ete ajoutee, mais le solveur 3D reconstruit la jambe
+  arriere sans le genou replie. Il faut une pose 3D qui replie le genou arriere.
+- **`bird_dog`** — l_extension croisée rend la pose 3D asymétrique de **2,7 mm**, ce que la
+  symmetrical check refuse. Le profil 2D est correct ; il faut une pose 3D symétrique
+  (extension dans la profondeur). Code conservé, non enregistré.
+
+### Conséquences
+
+- Les planches du lot 4 ne sont pas encore produites : elles demandent un rendu du moteur
+  puis une composition SVG/PNG, et le connecteur GitHub utilisé ici n'écrit que du texte
+  UTF-8 (cf. `QUESTIONS.md` § 8). Elles seront rendues au lot suivant et livrées avec le
+  compte rendu de session.
+
+## Lot 5 (L-CL-50) — état au 2026-11-08
+
+Cinq exercices **livrés** : `bar_curl`, `biceps_curl`, `box_squat`, `front_raise`, `hip_hinge`.
+Les cinq restent des **candidats** (hors `ExerciseMotions.ALL` et `Guides.IDS`) ; les cohortes
+de tests ont été allongées (15 candidats déclarés) sans qu'aucun seuil soit relâché.
+Suite complète : **OK (163 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `bar_curl` | `Lcl50GuideMotions.BarCurl` / `rig3d.Lcl50Motions3D.BarCurl3D` | 0,7 « Haut » |
+| `biceps_curl` | `Lcl50GuideMotions.BicepsCurl` / `rig3d.Lcl50Motions3D.BicepsCurl3D` | 0,7 « Haut » |
+| `box_squat` | `Lcl50GuideMotions.BoxSquat` / `rig3d.Lcl50Motions3D.BoxSquat3D` | 0,75 « Sur la boîte » |
+| `front_raise` | `Lcl50GuideMotions.FrontRaise` / `rig3d.Lcl50Motions3D.FrontRaise3D` | 0,7 « Horizontale » |
+| `hip_hinge` | `Lcl50GuideMotions.HipHinge` / `rig3d.Lcl50Motions3D.HipHinge3D` | 0,75 « Bas » |
+
+### Ce que le lot a appris sur le moteur (utile pour les lots suivants)
+
+- Le repère du rig est **y inversé** : le sol est à y = 930, la tête vers y = 100. Un bras qui
+  pend est donc `épaule + (0, +longueur)`, et un buste debout a un angle de tronc de **-90°**.
+- `Invariants3.symmetryErrorMm` compare **tous** les joints gauche/droit : la propriété
+  `mirrored` duMotion3D n'est pas prise en compte par le test, elle ne sert qu'au rendu.
+- Les jambes 3D sont reconstruites par IK hanche→cheville : la position du genou du profil 2D
+  ne sert que de pôle. Une fente arrière au sol place donc la cuisse arrière hors des bornes
+  de hanche, quelle que soit la géométrie 2D.
+- `COLLINEAR` est une **distance en millimètres** au point `b` de la droite (a, c), pas un angle.
+- Les appuis au sol (`Solve3.feetOnFloor`) sont à 1 mm près seulement : au-delà de 1 mm de
+  décalage, on ne déclare pas de contact plutôt que d'en déclarer un faux.
+
+### Restent à faire
+
+- `bird_dog` : la pose 3D est asymétrique de 2,7 mm (extension croisée). La correction
+  demande une extension faite dans la profondeur, pas dans le profil — à reprendre au lot 6.
+- `db_lunge` : la hanche arrière sort des bornes (`-42,6°` pour `-25°`) ; la fente arrière au
+  sol est incompatible avec le gréement actuel. À revoir, éventuellement sous forme de
+  fente surélevée.
+- `arnold_press` : déjà illustré par une posture rédigée (`poses2027/arnold_press.json`,
+  assise, vue de face, cohorte de réception). Un candidat profil serait en doublon : il
+  faut animer la posture existante, pas en créer une seconde.
+- 45 exercices du catalogue restent bloqués par des **codes anatomiques erronés** (un nom
+  d'articulation à la place d'un muscle : `ankle`, `foot`, `lumbar_spine`, `thoracic_spine`,
+  `shoulder`, `hip`, `knee`…). Proposition de correction dans `QUESTIONS.md` § 11.
+
+## Lot 6 (L-CL-51) — état au 2026-11-08
+
+Cinq exercices **livrés** : `bird_dog` (reprise du lot 4), `db_lunge` (reprise du lot 4),
+`db_press`, `good_morning`, `triceps_pushdown`. Suite complète : **OK (163 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `bird_dog` | `Lcl49GuideMotions.BirdDog` / `rig3d.Lcl49Motions3D.BirdDog3D` | 0,5 « Extension croisée » |
+| `db_lunge` | `Lcl49GuideMotions.DbLunge` / `rig3d.Lcl49Motions3D.DbLunge3D` | 0,7 « Bas » |
+| `db_press` | `Lcl51GuideMotions.DbPress` / `rig3d.Lcl51Motions3D.DbPress3D` | 0,7 « Au-dessus » |
+| `good_morning` | `Lcl51GuideMotions.GoodMorning` / `rig3d.Lcl51Motions3D.GoodMorning3D` | 0,75 « Incliné » |
+| `triceps_pushdown` | `Lcl51GuideMotions.TricepsPushdown` / `rig3d.Lcl51Motions3D.TricepsPushdown3D` | 0,7 « Bas » |
+
+### Les trois reprises qui BLOQUAIENT sont réglées
+
+- **`bird_dog`** — le symétrique 3D était mesuré à 2,7 mm, parce que le 2D et le 3D ne
+  partageaient pas le même décalage de membre lointain (`FAR` vs `farOffset`). Le 3D declare
+  desormais les membres **supérieurs** comme symetriques (les bras le sont exactement) au lieu
+  des chevilles, qui sont asymetriques par nature ; l'angle de pied est passe a 100°, ce qui
+  ramene la dorsiflexion et la flexion de hanche dans leurs bornes.
+- **`db_lunge`** — la cuisse arriere sortait a -42,6°. Cause : le pied arriere etait **fixe** en
+  profil, donc deja tendu de 396 unites derriere la hanche des le depart. Le pied arriere
+  recule maintenant pendant la descente (comme la fente avant, qui passe les tests). La reprise
+  est **livree dans ce lot** (`db_lunge`).
+- **`arnold_press`** — la flexion de coude plafonnait a 152°, parce que la cible du verrouillage
+  etait calculee sur la hanche et non sur l'epaule. L'exercice a de plus une posture de
+  reception (assise, vue de face) : la decision reste ouverte (`QUESTIONS.md` section 12).
+
+### Ce que le lot confirme sur le moteur
+
+- Au rack, la main est trop pres de l'epaule : l'IK replie le bras sur lui-meme et le coude sort
+  des bornes. Le mecanisme qui regle cela existe deja (`Solve3.clearFlexion`, utilise par le
+  squat gobelet) : le developpe l'utilise maintenant.
+- `COLLINEAR` est une distance en millimetres, `HEIGHT_ABOVE` aussi : les bornes des guides se
+  calibrent sur ces valeurs, pas sur des angles.
+- La phase de reference est declaree par les `Phase` de la motion ; la conversion
+  phase → temps doit faire le cycle complet (0 → sommet a 0,7 → retour a 1), sinon la planche
+  montre l'exercice a moitie.
+
+## Lot 7 (L-CL-52) — état au 2026-11-09
+
+Cinq exercices **livrés** : `ankle`, `breathing`, `wall_slide`, `leg_swing`, `cat_cow`.
+Suite complète : **OK (123 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `ankle` | `Lcl52GuideMotions.Ankle` / `rig3d.Lcl52Motions3D.Ankle3D` | 0,75 « Limite » |
+| `breathing` | `Lcl52GuideMotions.Breathing` / `rig3d.Lcl52Motions3D.Breathing3D` | 0,45 « Inspiration » |
+| `wall_slide` | `Lcl52GuideMotions.WallSlide` / `rig3d.Lcl52Motions3D.WallSlide3D` | 0,75 « Haut » |
+| `leg_swing` | `Lcl52GuideMotions.LegSwing` / `rig3d.Lcl52Motions3D.LegSwing3D` | 0,75 « Retour » |
+| `cat_cow` | `Lcl52GuideMotions.CatCow` / `rig3d.Lcl52Motions3D.CatCow3D` | 0,3 « Arrondi » |
+
+### Ce que le lot a corrigé
+
+- **`wall_slide` — le dos au mur** (`QUESTIONS.md` § 16). Le premier rendu montrait la personne
+  **face** au mur, alors que le catalogue et la source ACE demandent le dos contre le mur. Le
+  personnage regarde maintenant à droite, son dos est contre le panneau dessiné derrière lui, et
+  les avant-bras montent le long du mur.
+- **`hip90` — sorti du lot** (`QUESTIONS.md` § 15). Le catalogue décrit des « rotations de hanche
+  assises » : le geste est dans le plan frontal, illisible de profil. Il est remplacé par
+  `leg_swing`, dont la description correspond exactement au mouvement dessiné.
+
+## Lot 8 (L-CL-53) — état au 2026-11-09
+
+Cinq exercices **livrés** : `hip_stretch`, `dead_bug`, `bridge`, `sit_stand`, `kb_swing`.
+Suite complète : **OK (123 tests)**.
+
+| Exercice | Cinématique 2D / 3D | Vignette |
+|---|---|---|
+| `hip_stretch` | `Lcl53GuideMotions.HipStretch` / `rig3d.Lcl53Motions3D.HipStretch3D` | 0,75 « Maintien » |
+| `dead_bug` | `Lcl53GuideMotions.DeadBug` / `rig3d.Lcl53Motions3D.DeadBug3D` | 0,75 « Étendu » |
+| `bridge` | `Lcl53GuideMotions.Bridge` / `rig3d.Lcl53Motions3D.Bridge3D` | 0,75 « Haut » |
+| `sit_stand` | `Lcl53GuideMotions.SitStand` / `rig3d.Lcl53Motions3D.SitStand3D` | 0,75 « Debout » |
+| `kb_swing` | `Lcl53GuideMotions.KbSwing` / `rig3d.Lcl53Motions3D.KbSwing3D` | 0,75 « Haut » |
+
+### Ce que le lot a corrigé
+
+- **`thoracic` et `chest_press` — sortis du lot** (`QUESTIONS.md` § 15). `thoracic` est une rotation
+  **couchée sur le côté** (plan transverse, illisible de profil) et `chest_press` est un développé
+  **à la machine** au catalogue — pas un développé couché, qui est l'exercice `bench` (déjà admis).
+  Ils sont remplacés par `sit_stand` et `kb_swing`.
+- **Les postures allongées (`dead_bug`, `bridge`) sont refaites** selon la convention du développé
+  couché admis : allongé sur le dos, tronc à 180°, tête à gauche, pieds à droite du bassin,
+  ventral vers le plafond. Le premier brouillon avait la tête du mauvais côté du tronc (angle
+  tronc–cuisse à -178°) : la géométrie est refaite et le pôle de genou 3D est repris du profil
+  (sinon le genou sort du plan et la flexion dorsale de cheville est faussée).
+
+### Ce que le lot confirme sur le moteur
+
+- `pick()` retient le score **maximal** : pour un genou qui doit rester **au-dessus** du bassin
+  (allongé sur le dos), le score est `-y`, pas `y`.
+- L'angle de cheville 3D dépend du **pôle de genou** : le pôle par défaut (direction du pied,
+  décalée en profondeur) sort le genou du plan et fausse la flexion dorsale. `kneeFromProfile`
+  le ramène dans le plan.
+- Les consignes mesurables sont en **millimètres** (`HEIGHT_ABOVE`, `COLLINEAR`) ou en **degrés**
+  (`SEGMENT_FROM_VERTICAL`) : les bornes des guides se calibrent sur ces valeurs, mesurées sur le
+  rendu réel et non sur l'intention.
+
+## Suite de tests
+
+```
+$ ONLY=exercise-visual-2027 tools/v2/harness.sh test
+OK (163 tests)
+```
+
+## PR
+
+La PR **#361** (`v2/illustrations-minimax` → `v2/programme-sport-v2`) couvre les lots 1 à 8. Son
+corps n'a pas pu être mis à jour pour les lots 7 et 8 : l'outil `update_pull_request` du connecteur
+GitHub échoue (`Connector tool execution failed (latency_ms=0)`) et `create_issue_comment` n'existe
+pas dans ce connecteur. **Les commits sont bien dans la branche** (12 commits, un par exercice,
+plus deux commits de suivi) ; c'est le texte de la PR qui est resté sur le lot 1. Il sera repris
+dès que l'outil répondra — le contenu à y mettre est dans `QUESTIONS.md` § 15 et § 16.

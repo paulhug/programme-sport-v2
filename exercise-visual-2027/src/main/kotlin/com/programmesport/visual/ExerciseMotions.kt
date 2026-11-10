@@ -84,6 +84,12 @@ interface ExerciseMotion {
 
     /** Posture fautive dans le plan, à comparer à la posture juste de même phase. */
     fun sagittalFault(kind: FaultKind, phase: Float): Pose? = null
+    /**
+     * Points à garder dans le cadre au-delà du corps (matériel qui dépasse : barre au-dessus de la
+     * tête). Vide par défaut : le cadrage des guides admis ne change pas.
+     */
+    fun extraBounds(): List<Vec> = emptyList()
+
     /** Posture fautive dessinée (projection du gréement 3D, mêmes contraintes que la posture juste). */
     fun faultPose(kind: FaultKind, phase: Float): Pose? = sagittalFault(kind, phase)?.let { com.programmesport.visual.rig3d.ProfileProjection.of(this, it, phase) }
     /** Point suivi de la posture fautive (la barre ne suit pas toujours le même chemin). */
@@ -121,6 +127,8 @@ internal fun solvePose(
     wrist: Vec, handAngle: Float?, elbow: (Vec) -> Float,
     grip: Pose.Grip = Pose.Grip.FIST, tucked: Boolean = false,
     farOffset: Vec = FAR, armScale: Float = 1f,
+    /** +1 : la personne regarde vers la droite de l'ecran ; -1 : vers la gauche. */
+    facing: Int = 1,
 ): Pose {
     val axis = Vec.dir(trunk)
     val shoulder = hip + axis * Bones.SHOULDER.y + axis.rot(deg(90f)) * Bones.SHOULDER.x
@@ -136,6 +144,7 @@ internal fun solvePose(
         upperArm = arms.mapValues { it.value.first }, forearm = arms.mapValues { it.value.second },
         hand = arms.mapValues { handAngle ?: it.value.second },
         grip = grip, tucked = tucked, upperArmScale = Near.entries.associateWith { armScale }, farShift = farOffset,
+        facing = facing,
     )
 }
 
@@ -707,6 +716,25 @@ object ExerciseMotions {
         StrictPress, Dips, GobletSquat,
         DeadHang, BulgarianSplit, BearCrawl, HangingKnee,
         SledPush, SledPull,
+        // Lot L-CL-48 : trois exercices sans guide, choisis par fréquence dans les modèles de séances.
+        // (`wall_pushup` et `side_plank` restent « à revoir » : cf. ETAT.md.)
+        BodySquat, ScapPull, Walk,
+        // Lot L-CL-49 : cinq exercices sans guide, choisis par fréquence puis par ordre alphabétique.
+        Calf, DiamondPushUp,
+        // Lot L-CL-50 : lot 5, reprises et nouveaux exercices.
+        BarCurl, BicepsCurl, BoxSquat, FrontRaise, HipHinge,
+        // Reprises du lot 5 : bird_dog et db_lunge, corrigees sur le moteur 3D.
+        BirdDog, DbLunge,
+        // Lot L-CL-51 : trois nouveaux exercices sans guide.
+        DbPress, GoodMorning, TricepsPushdown,
+        // Lot L-CL-52 : lot 7, cinq mobilités sans guide.
+        // (`hip90` — rotations de hanche assises — sort du lot : le geste est dans le plan frontal,
+        //  illisible de profil ; cf. QUESTIONS.md §13.)
+        Ankle, Breathing, WallSlide, LegSwing, CatCow,
+        // Lot L-CL-53 : lot 8, cinq exercices sans guide.
+        // (`thoracic` — rotation couchée sur le côté — et `chest_press` — développé à la machine —
+        //  sortent du lot : plan transverse et machine assise, hors profil ; cf. QUESTIONS.md §13.)
+        HipStretch, DeadBug, Bridge, SitStand, KbSwing,
     )
     /**
      * Ancien parking L-CL-42 « 2D only » : vide depuis L-CL-43 (bulgarian_split / db_step_up

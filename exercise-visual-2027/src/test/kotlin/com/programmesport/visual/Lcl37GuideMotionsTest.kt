@@ -40,6 +40,20 @@ class Lcl37GuideMotionsTest {
                 "bulgarian_split", "db_step_up",
                 "burpee", "box_jump", "bear_crawl", "hanging_knee",
                 "sled_push", "sled_pull",
+                // Lot L-CL-48 : trois exercices sans guide, choisis par fréquence dans les modèles de séances.
+                "squat", "scap_pull", "walk",
+                // Lot L-CL-49 : cinq exercices sans guide, choisis par fréquence puis par ordre alphabétique.
+                "calf", "diamond_pushup",
+                // Lot L-CL-50 : lot 5 (reprise de bird_dog ; nouveaux bar_curl, biceps_curl, box_squat, front_raise).
+                "bar_curl", "biceps_curl", "box_squat", "front_raise", "hip_hinge",
+        // Reprises du lot 5 : bird_dog et db_lunge, corrigees sur le moteur 3D.
+        "bird_dog", "db_lunge",
+        // Lot L-CL-51 : trois nouveaux exercices sans guide.
+        "db_press", "good_morning", "triceps_pushdown",
+        // Lot L-CL-52 : lot 7, cinq mobilités sans guide.
+        "ankle", "breathing", "wall_slide", "leg_swing", "cat_cow",
+        // Lot L-CL-53 : lot 8, cinq exercices sans guide.
+        "hip_stretch", "dead_bug", "bridge", "sit_stand", "kb_swing",
             ).filterNot { it in receivedLcl46 },
             ExerciseMotions.CANDIDATE_IDS,
         )
