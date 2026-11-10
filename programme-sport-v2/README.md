@@ -7,8 +7,8 @@ Il réunit **tout ce qui viendra après la V1** : les idées, les études, les i
 
 ## Règles (non négociables)
 1. **La V1 passe d'abord.** Livraison visée avant lundi 9 novembre. Work et Codex restent entièrement sur la V1 et ne travaillent pas ici avant la livraison.
-2. **Branche hermétique.** Tout se fait sur la branche `v2/programme-sport-v2`, ou sur des branches qui en partent (`v2/<sujet>-<agent>`). **Rien n'est fusionné vers la V1**, ni vers `codex/convergence-*`, ni vers `main`. Ce dossier n'existe pas dans la V1.
-3. **Une branche par agent et par sujet**, avec une PR vers `v2/programme-sport-v2`, jamais ailleurs.
+2. **Dépôt hermétique.** Depuis le 10 novembre 2026, la V2 vit dans son propre dépôt, `paulhug/programme-sport-v2` (branche principale `main`). Il part d'un instantané de `programme-sport`, branche `v2/programme-sport-v2`, commit `e9e2182c`. **Rien n'est fusionné vers la V1** (`programme-sport`). La branche `v2/programme-sport-v2` de `programme-sport` est figée en lecture seule.
+3. **Une branche par agent et par sujet** (`v2/<sujet>-<agent>`), avec une PR vers `main` de ce dépôt, jamais ailleurs.
 4. **Claude décide** de ce qui entre dans la V2 (vision, expérience, illustrations), comme pour la V1. Une idée n'est pas une décision : elle va dans `idees/` et attend un arbitrage.
 5. **Les données et les garanties restent sacrées** (chiffrement, données locales, consentement, aucune invention de mesure), comme en V1.
 6. **Pas d'urgence, pas de paperasse.** Un livrable vaut mieux qu'un rapport. Un rapport tient en 10 lignes.
