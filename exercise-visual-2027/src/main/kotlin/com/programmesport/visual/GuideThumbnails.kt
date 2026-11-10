@@ -1,0 +1,119 @@
+package com.programmesport.visual
+
+import com.programmesport.anatomy.AnatomyTheme
+import com.programmesport.anatomy.Bounds
+import com.programmesport.anatomy.MuscleRole
+
+/**
+ * Vignette d'un exercice guidé (recette Galaxy 0.46, WC-G46-PED-01) : la **même figure** que sa fiche
+ * et son explorateur — même gréement, mêmes proportions, mêmes mains et pieds, même matériel — à une
+ * phase retenue, sans texte, sans trajectoire ni repère, rôle principal seul en couleur. Ce n'est
+ * jamais un autre dessin miniaturisé : ce qu'on reconnaît dans la liste est ce qu'on retrouve en
+ * ouvrant la fiche.
+ *
+ * Les exercices sans guide gardent la planche de poses de leur fiche (même dessin en vignette et en
+ * fiche) : la cohérence vaut exercice par exercice, jusqu'à ce que leur guide existe.
+ */
+object GuideThumbnails {
+    /** La phase qui nomme le geste au premier coup d'œil, et pourquoi. */
+    data class Choice(val phase: Float, val phaseFr: String, val whyFr: String)
+
+    val CHOICES: Map<String, Choice> = mapOf(
+        "bench" to Choice(0.5f, "Descente",
+            "Allongé sur le banc, barre à mi-course au-dessus de la poitrine : banc, prise et trajet se lisent ensemble ; bras tendus, la figure ne dirait qu'un maintien de barre."),
+        "back_squat" to Choice(1f, "Bas",
+            "Le bas du squat est la silhouette du geste : hanches au niveau des genoux, barre sur les trapèzes."),
+        "deadlift" to Choice(1f, "Départ au sol",
+            "Barre au sol, dos neutre penché : ce qui distingue le soulevé de terre d'une simple station debout barre en main."),
+        "pullup" to Choice(1f, "Menton au-dessus",
+            "Corps sous la barre fixe, menton au-dessus : la suspension seule ne dit pas la traction."),
+        "pushup" to Choice(0f, "Haut",
+            "Corps gainé en planche, bras tendus : la planche se lit en petit ; plus bas, la figure se colle au sol et le muscle principal sort du champ."),
+        "bar_row" to Choice(1f, "Haut",
+            "Barre au torse, buste penché : le tirage se lit ; bras allongés, ce n'est qu'une charnière."),
+        "bar_rdl" to Choice(1f, "Bas",
+            "Charnière basse, barre près des jambes : ce qui distingue le RDL d'un simple maintien debout."),
+        "leg_press" to Choice(1f, "Bas",
+            "Presse basse : genoux pliés, dos au dossier, plateau sur sa glissière — le geste de machine se lit."),
+        "lat_pulldown" to Choice(1f, "Bas",
+            "Barre au haut de poitrine, cuisses sous les cales : le tirage vertical se reconnaît."),
+        "farmer" to Choice(0f, "Appui gauche",
+            "Marche farmer : pied gauche devant, un haltère par main, buste droit, charges basses."),
+        "db_step_up" to Choice(1f, "Debout sur la marche",
+            "Les deux pieds sur la box, genoux tendus, haltères le long du corps."),
+        "burpee" to Choice(0.55f, "Pompe basse",
+            "Burpee avec pompe : poitrine proche du sol, mains plantées — le cœur du geste."),
+        "box_jump" to Choice(0.8f, "Réception",
+            "Deux pieds sur la box, genoux souples : distinct du step-up."),
+        "front_plank" to Choice(0.5f, "Maintien",
+            "Ligne talons–tête sur avant-bras : le gainage isométrique, sans fausse amplitude."),
+        "hip_thrust" to Choice(1f, "Haut",
+            "Bassin haut, dos sur le banc : l'alignement épaules–bassin–genoux nomme le geste."),
+        "reverse_lunge" to Choice(1f, "Bas",
+            "Fente arrière basse : genou avant fléchi, pas arrière lisible — debout, le geste disparaît."),
+    )
+
+    /**
+     * Vignettes candidates L-CL-37 (guides L-CL-35 + motions). **Ne pas** fusionner dans [CHOICES]
+     * tant que [guide.Guides.IDS] n'inclut pas ces ids (test d'égalité CHOICES↔IDS).
+     * Codex copie les entrées retenues dans CHOICES à l'admission.
+     */
+    val CANDIDATE_CHOICES: Map<String, Choice> = mapOf(
+        "strict_press" to Choice(0.5f, "Poussée",
+            "Barre à mi-course devant le visage : départ aux épaules et verrouillage se lisent ensemble."),
+
+        "dips" to Choice(1f, "Bas",
+            "Corps bas entre les barres, coudes fléchis : le dip se reconnaît ; bras tendus, ce n'est qu'un appui."),
+        "dead_hang" to Choice(0.5f, "Maintien",
+            "Suspension active : bras tendus, pieds hors sol, épaules engagées."),
+        "bear_crawl" to Choice(0.5f, "Pas croisé",
+            "Main et pied opposés avancés, genoux décollés, dos plat."),
+        "hanging_knee" to Choice(1f, "Haut",
+            "Suspendu, genoux montés devant, bras tendus — pas une traction."),
+        "sled_push" to Choice(0.5f, "Appui droit",
+            "Poussée : mains aux montants, tronc incliné, pas alternés, traîneau engagé."),
+        "sled_pull" to Choice(0f, "Main avant",
+            "Traction à la corde : main avancée, mou derrière, genoux souples."),
+        "bulgarian_split" to Choice(1f, "Bas",
+            "Pied avant au sol, dessus du pied arrière sur le banc, cuisse avant proche de l'horizontale."),
+        "goblet_squat" to Choice(1f, "Bas",
+            "Squat bas, kettlebell contre la poitrine : charge frontale et profondeur se lisent ensemble."),
+    )
+
+    /** Rendu léger, carré, sans texte : ce que la liste montre. */
+    fun options(choice: Choice) = VisualOptions(
+        focusPhase = choice.phase, ghostPhases = emptyList(), trajectory = false, amplitude = false, joints = false,
+        muscles = true, fibers = false, innerEdges = false, roles = setOf(MuscleRole.PRIMARY),
+    )
+
+    /** `null` pour un exercice sans guide (il garde la planche de sa fiche). */
+    fun scene(visual: ExerciseVisual2027, exerciseId: String, theme: AnatomyTheme): ExerciseScene? {
+        val motion = ExerciseMotions.of(exerciseId) ?: return null
+        val choice = CHOICES[exerciseId] ?: return null
+        val full = visual.render(motion, theme, options(choice))
+        return full.copy(viewBox = frame(motion.pose(choice.phase), full.viewBox), labels = emptyList())
+    }
+
+    /** Outils de réception seulement : jamais appelé par les listes de l’application. */
+    fun candidateScene(visual: ExerciseVisual2027, exerciseId: String, theme: AnatomyTheme): ExerciseScene? {
+        val motion = ExerciseMotions.ofCandidate(exerciseId) ?: return null
+        val choice = CANDIDATE_CHOICES[exerciseId] ?: return null
+        val full = visual.render(motion, theme, options(choice))
+        return full.copy(viewBox = frame(motion.pose(choice.phase), full.viewBox), labels = emptyList())
+    }
+
+    /**
+     * Cadre carré autour du corps à la phase retenue, un peu de matériel autour ; jamais plus large que
+     * le cadre de la fiche (rien d'inventé hors champ).
+     */
+    internal fun frame(pose: Pose, sheet: Bounds): Bounds {
+        val body = BodyBounds.of(pose)
+        val side = maxOf(body.width, body.height) * 1.12f
+        val cx = (body.left + body.right) / 2; val cy = (body.top + body.bottom) / 2
+        var l = cx - side / 2; var t = cy - side / 2
+        // Glissé (pas rétréci) pour rester dans le cadre de la fiche quand c'est possible.
+        if (side <= sheet.width) l = l.coerceIn(sheet.left, sheet.right - side)
+        if (side <= sheet.height) t = t.coerceIn(sheet.top, sheet.bottom - side)
+        return Bounds(l, t, l + side, t + side)
+    }
+}

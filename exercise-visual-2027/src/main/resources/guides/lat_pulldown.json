@@ -1,0 +1,498 @@
+{
+  "schema": 1,
+  "exerciseId": "lat_pulldown",
+  "nameFr": "Tirage vertical",
+  "summaryFr": "Tirage vertical devant la poitrine : barre de poulie haute tirée vers le haut du sternum, cuisses calées.",
+  "levelFr": "Débutant à intermédiaire",
+  "equipmentFr": [
+    "Machine de tirage vertical",
+    "Barre droite ou légèrement cintrée",
+    "Cales de cuisses"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-place",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Siège et cales",
+      "detailFr": "Réglez le siège pour que les cuisses passent sous les cales sans forcer. Cales juste au-dessus des cuisses, près des genoux.",
+      "whyFr": "Sans cales fermes, le corps se soulève et la trajectoire part.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Pieds à plat",
+      "detailFr": "Pieds ancrés au sol, largeur confortable, tibias stables.",
+      "whyFr": "Base stable pour tirer sans balancer.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 5
+      }
+    },
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Prise un peu plus large que les épaules",
+      "detailFr": "Saisissez la barre, prise pronation, mains un peu plus larges que les épaules.",
+      "whyFr": "La largeur de prise guide la trajectoire des coudes.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP",
+        "ALL"
+      ],
+      "shortFr": "Prise ferme, poignets neutres",
+      "detailFr": "Ferme sans crispation ; poignets dans l'axe des avant-bras.",
+      "whyFr": "Une prise qui lâche coupe la série ; un poignet cassé fatigue.",
+      "anchor": "HAND"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard devant",
+      "detailFr": "Tête dans l'axe, regard horizontal ; la barre passe devant le visage, jamais derrière la nuque.",
+      "whyFr": "Le tirage derrière la nuque expose les épaules.",
+      "anchor": "EYES",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 1.0,
+        "a": "BAR",
+        "b": "HEAD",
+        "min": 150,
+        "max": 400
+      }
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé, buste stable",
+      "detailFr": "Serrez modérément le ventre ; un léger angle du buste suffit, sans grand balancement.",
+      "whyFr": "Rigidifie le tronc et garde le travail sur le dorsal.",
+      "anchor": "ABDOMEN",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 1.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 3,
+        "max": 22
+      }
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer à chaque répétition",
+      "detailFr": "Soufflez en tirant, inspirez en contrôlant la remontée.",
+      "whyFr": "Pas d'apnée prolongée.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates qui descendent",
+      "detailFr": "Avant de tirer, abaissez les omoplates ; gardez-les loin des oreilles pendant le tirage.",
+      "whyFr": "Les épaules hausées fatiguent sans engager le dorsal.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets neutres",
+      "detailFr": "Poignets dans l'axe des avant-bras sous la barre.",
+      "whyFr": "Poignet cassé fatigue la prise.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes vers le bas",
+      "detailFr": "Tirez les coudes vers le bas et légèrement en arrière, devant le plan du visage.",
+      "whyFr": "Protège l'épaule et charge le grand dorsal.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Pas de haussement ni d'enroulement avant au départ.",
+      "whyFr": "Garde l'épaule centrée et le dorsal engagé.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin calé sous les cales",
+      "detailFr": "Le bassin reste assis ; les cuisses ne décollent pas des cales.",
+      "whyFr": "Évite l'élan du corps entier.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-back",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Dos neutre, léger angle",
+      "detailFr": "Courbure naturelle ; buste à peine incliné en arrière — pas de grand basculement.",
+      "whyFr": "Grand balancement = moins de dorsal, plus d'élan.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Pause optionnelle en bas",
+      "detailFr": "Une brève pause barre au haut de poitrine retire l'élan.",
+      "whyFr": "Vérifie le contrôle scapulaire.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Barre au haut de la poitrine",
+      "detailFr": "Amenez la barre devant vous, au haut de la poitrine — pas au menton, pas derrière la nuque.",
+      "whyFr": "Amplitude lisible et comparable d'une séance à l'autre.",
+      "anchor": "CHEST",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 1.0,
+        "a": "BAR",
+        "b": "CHEST",
+        "min": 20,
+        "max": 120
+      }
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ECCENTRIC",
+        "CONCENTRIC"
+      ],
+      "shortFr": "Trajectoire devant le visage",
+      "detailFr": "Même chemin montant et descendant, barre toujours devant le visage.",
+      "whyFr": "Les écarts signalent une perte de contrôle ou un tirage derrière la nuque.",
+      "anchor": "BAR"
+    },
+    {
+      "id": "cue-ecc",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Remontée contrôlée",
+      "detailFr": "Laissez les bras s'allonger sans laisser claquer la pile.",
+      "whyFr": "L'excentrique compte autant.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-con",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Tirage franc",
+      "detailFr": "Tirez la barre vers la poitrine en abaissant les coudes, sans balancer le buste.",
+      "whyFr": "Finition propre au haut de poitrine.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Haut contrôlé",
+      "detailFr": "Bras allongés en haut, omoplates encore un peu basses ; pas de secousse sur la pile.",
+      "whyFr": "Protège les articulations et le matériel.",
+      "anchor": "SHOULDER"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Siège, cales de cuisses, prise sur la barre."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Bras hauts",
+      "cueFr": "Bras allongés, omoplates déjà un peu basses, cuisses sous les cales.",
+      "rigAt": 0.0,
+      "breathing": "INHALE"
+    },
+    {
+      "id": "ph-down",
+      "stage": "CONCENTRIC",
+      "labelFr": "Tirage",
+      "cueFr": "Barre vers la poitrine, devant le visage, coudes vers le bas.",
+      "rigAt": 0.5,
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-bottom",
+      "stage": "BOTTOM",
+      "labelFr": "Bas",
+      "cueFr": "Barre au haut de la poitrine, buste à peine incliné.",
+      "rigAt": 1.0,
+      "breathing": "HOLD",
+      "durationHintFr": "0 à 1 s"
+    },
+    {
+      "id": "ph-up",
+      "stage": "ECCENTRIC",
+      "labelFr": "Remontée",
+      "cueFr": "Bras qui s'allongent sous contrôle, sans claquer la pile.",
+      "rigAt": 0.5,
+      "breathing": "INHALE",
+      "durationHintFr": "≈ 2 s"
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "labelFr": "Haut contrôlé",
+      "cueFr": "Bras tendus, omoplates basses.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Reposer la barre, libérer les cales."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      1.0
+    ],
+    "concentricFr": "Contrôlée",
+    "topPauseS": [
+      0.0,
+      1.0
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-neck",
+      "titleFr": "Derrière la nuque",
+      "region": "HEAD",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "Barre tirée derrière la tête.",
+      "riskFr": "Épaules exposées.",
+      "fixFr": "Toujours devant, vers le haut de la poitrine.",
+      "severity": "STOP"
+    },
+    {
+      "id": "err-yank",
+      "titleFr": "Élan du buste",
+      "region": "UPPER_BACK",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "Grand basculement arrière pour arracher la barre.",
+      "riskFr": "Moins de dorsal, plus d'élan lombaire.",
+      "fixFr": "Léger angle seulement ; alléger la pile.",
+      "severity": "REDUCE_LOAD",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-shrug",
+      "titleFr": "Épaules hausées",
+      "region": "SHOULDER",
+      "stages": [
+        "START"
+      ],
+      "seeFr": "Départ épaules aux oreilles.",
+      "riskFr": "Moins d'engagement du dorsal.",
+      "fixFr": "Abaisser les omoplates avant de tirer.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-fatigue",
+      "titleFr": "Amplitude qui fond",
+      "region": "ELBOW",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "Barre qui n'arrive plus au haut de la poitrine.",
+      "riskFr": "Répétitions incomplètes.",
+      "fixFr": "Arrêter ou réduire la charge.",
+      "severity": "STOP"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "SHOULDER",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette, soudaine ou qui force à compenser.",
+      "riskFr": "Signal possible de blessure ; continuer peut l'aggraver.",
+      "fixFr": "Arrêter la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Grand dorsal.",
+      "Biceps.",
+      "Omoplates qui descendent."
+    ],
+    "mustNotHurtFr": [
+      "Épaule.",
+      "Coude.",
+      "Nuque."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:latissimus_dorsi": "Moteur principal : ramène les bras.",
+    "muscle:teres_major": "Aide le grand dorsal.",
+    "muscle:biceps_brachii": "Fléchit le coude.",
+    "muscle:brachialis": "Aide la flexion.",
+    "muscle:rhomboids": "Serrent les omoplates.",
+    "muscle:trapezius_lower": "Aident le contrôle scapulaire.",
+    "muscle:deltoid_posterior": "Aide le tirage.",
+    "muscle:forearm_flexors": "Tiennent la barre."
+  },
+  "joints": [
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Sans tirer derrière la nuque.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "scapulothoracic",
+      "labelFr": "Omoplates",
+      "attentionFr": "Descendent et se resserrent.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "code": "elbow",
+      "labelFr": "Coude",
+      "attentionFr": "Vers le bas et légèrement en arrière.",
+      "anchor": "ELBOW"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Neutre.",
+      "anchor": "WRIST"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Régler siège et cales avant de saisir la barre.",
+      "Confirmer la charge de la pile."
+    ],
+    "aloneFr": [
+      "Arrêter si le buste balance ou si les cales lâchent.",
+      "Ne pas tirer derrière la nuque."
+    ],
+    "failureFr": [
+      "Laisser remonter la barre sous contrôle, puis s'arrêter."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Tirage scapulaire",
+      "whyFr": "Apprendre l'abaissement.",
+      "catalogId": "scap_pull"
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Traction",
+      "whyFr": "Charge corps entier.",
+      "catalogId": "pullup"
+    },
+    {
+      "kind": "DUMBBELLS",
+      "nameFr": "Rowing haltère",
+      "whyFr": "Tirage unilatéral.",
+      "catalogId": "db_row"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Face pull",
+      "whyFr": "Ouverture.",
+      "catalogId": "face_pull"
+    },
+    {
+      "kind": "BAND",
+      "nameFr": "Tirage élastique",
+      "whyFr": "Hors catalogue de l'application.",
+      "catalogId": null
+    },
+    {
+      "kind": "MACHINE",
+      "nameFr": "Même machine charge moindre",
+      "whyFr": "Réduire la pile.",
+      "catalogId": "lat_pulldown"
+    }
+  ]
+}

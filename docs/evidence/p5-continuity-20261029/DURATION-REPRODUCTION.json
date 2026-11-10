@@ -1,0 +1,43 @@
+{
+  "native_failed_source": "14e07073d58ecd32557bede419a39bc1075a3d9c",
+  "controlled_before_source": "35efa764d3fd81ab7286f6f78b75981b188eda0c",
+  "file": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSeries.kt",
+  "before_sha256": "aee00ff5ba224757ea577d0566a89c17a901409c317dbfc0cae88d49fba8da66",
+  "after_sha256": "e7c57ca36e1e1edb5dd9b02bee6ef8a453162a87afb510ff61f0faa9305ca78b",
+  "before": {
+    "tests": 2,
+    "failures": 1,
+    "error": "IllegalArgumentException in HumanDuration.seconds from HealthAxes negative padding"
+  },
+  "after": {
+    "tests": 11,
+    "failures": 0,
+    "includes": "HealthAxesDurationTest 2 + LifeTimelineTest 9"
+  },
+  "correction": "Clamp display duration-axis padding at zero only, preserve original quantities and signed measurement axes",
+  "unchanged_native_fixture": {
+    "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+    "sha256": "56ddebac443276c67f64adac710a5ffab2e71b52e5e9eab1fd3578d66655fa8e",
+    "sources": [
+      "14e07073d58ecd32557bede419a39bc1075a3d9c",
+      "35efa764d3fd81ab7286f6f78b75981b188eda0c",
+      "a634ee963d6f84d293d0ada534fb481c4516fcd6"
+    ]
+  },
+  "second_native_before": {
+    "source": "35efa764d3fd81ab7286f6f78b75981b188eda0c",
+    "run": 40978325066,
+    "executed": 1,
+    "failures": 1,
+    "category": "IllegalArgumentException",
+    "frame": "HumanDuration.seconds -> HealthAxes.valueAxis"
+  },
+  "qualified_after": {
+    "source": "ee9e1ccb0af04599081319e18e4fcdd3c7a2345c",
+    "run": 40986502802,
+    "native_cases": 1,
+    "native_failures": 0,
+    "host_tests": 68,
+    "note": "Final driver differs only by thread-correct semantics lookup; all assertions retained. Native test after hash recorded by DRIVER-REPRODUCTION.json."
+  }
+}

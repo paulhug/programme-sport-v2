@@ -1,0 +1,353 @@
+name: Codex — candidate Experience 2027 sur émulateur
+# Banc natif existant, appliqué à la convergence centrale au SHA poussé.
+# Données synthétiques jetables ; Debug interne de laboratoire uniquement.
+on:
+  push:
+    branches: ['codex/integration-experience-190-20261027']
+    paths:
+      - '.github/workflows/codex-convergence-candidate.yml'
+      - 'tools/native-durability/**'
+      - 'app-ui/src/androidTest/**'
+      - 'app-ui/src/test/**'
+      - 'app-ui/src/main/**'
+env:
+  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[p6-functional]') && 'p6-functional' || contains(github.event.head_commit.message, '[p5-continuity]') && 'p5-continuity' || contains(github.event.head_commit.message, '[health-performance]') && 'health-performance' || contains(github.event.head_commit.message, '[functional-health-followup]') && 'functional-health-followup' || contains(github.event.head_commit.message, '[functional-convergence]') && 'functional-convergence' || contains(github.event.head_commit.message, '[weekly-review]') && 'experience-week-review' || contains(github.event.head_commit.message, '[navigation-repair]') && 'experience-navigation-repair' || 'experience-captures' }}
+permissions:
+  contents: read
+concurrency:
+  # Keep the broad receipt intact while requalifying only corrected paths in another disposable runner.
+  group: codex-convergence-candidate-${{ github.ref }}${{ contains(github.event.head_commit.message, '[navigation-repair]') && '-navigation-repair' || '' }}
+  # Préserver les preuves, sauf remplacement explicite d'une recette sans APK bibliothèque.
+  # Une livraison Experience achevée remplace explicitement le candidat précédent avant consolidation.
+  cancel-in-progress: ${{ contains(github.event.head_commit.message, '[native-fixtures]') || contains(github.event.head_commit.message, '[experience-reception]') }}
+jobs:
+  native:
+    # Checkpoints do not rebuild an unchanged candidate. The final source commit opts in explicitly.
+    if: github.ref == 'refs/heads/codex/integration-experience-190-20261027' && contains(github.event.head_commit.message, '[candidate-qualification]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Contrôler les sources et la chaîne CI
+        env:
+          FUNCTIONAL_PRODUCTION: ${{ contains(github.event.head_commit.message, '[functional-production]') }}
+        run: |
+          set -euo pipefail
+          case "$CODEX_NATIVE_CAMPAIGN" in
+            p6-functional|p5-continuity|health-performance|functional-health-followup|functional-convergence|experience-week-review|experience-final|experience-captures|experience-navigation-repair|beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated|assistant-integration|health-initial-read|assistant-repair|outdoor-fidelity) ;;
+            *) echo 'Unknown native campaign'; exit 2 ;;
+          esac
+          mkdir -p build/reports/codex-beta-native
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/check_workflow_refs.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/reports/codex-beta-native/checkout.json
+          if [ "$CODEX_NATIVE_CAMPAIGN" = "health-performance" ]; then
+            python3 tools/le_chemin_c0/report.py --check
+            python3 -m unittest discover -s tools/le_chemin_c0
+            python3 -m unittest discover -s tools/assistant-bench/corpus/chemin-c1/c0-alignment -p 'test_*.py'
+            python3 -m unittest discover -s tools/assistant-bench/corpus/chemin-c5-preuves -p 'test_*.py'
+            python3 tools/assistant-bench/corpus/chemin-c5-protocoles/test_validate_protocoles.py
+          fi
+          if [ "$FUNCTIONAL_PRODUCTION" != "true" ]; then
+            python3 -m unittest discover -s tools/native-durability -p 'test_*.py'
+          fi
+      - name: Vérifier le SDK officiel retrouvé avant la compilation de convergence
+        if: env.CODEX_NATIVE_CAMPAIGN == 'experience-final'
+        env:
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: cc5663cca21cae8b2acf1f0558b98d3bb574bbb8
+          SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/prepare_samsung_ci_sdk.py
+          python3 - <<'PYSDK'
+          import json, os, hashlib
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'samsung-health-data-api-1.1.0.aar'
+          b=p.read_bytes()
+          assert len(b)==501608 and hashlib.sha256(b).hexdigest()=='f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654'
+          Path('build/reports/codex-beta-native/samsung-sdk.json').write_text(json.dumps(dict(status='OFFICIAL_BYTES_VERIFIED_BEFORE_COMPILATION',bytes=len(b),sha256=hashlib.sha256(b).hexdigest(),git_blob='cc5663cca21cae8b2acf1f0558b98d3bb574bbb8'))+'\n')
+          PYSDK
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: Préparer uniquement le SDK et l’émulateur officiels existants
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64'
+      - name: Garantir la marge disque sur le runner jetable avant le premier boot
+        run: sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 tools/native-durability/prepare_runner_space.py --output build/reports/codex-beta-native/runner-space.json
+      - name: Vérifier un boot KVM avant toute compilation de fixture
+        timeout-minutes: 6
+        run: python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/codex-beta-native/preflight
+      - name: Vérifier la fidélité et le partage de pages sur le code actuel
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          test -x "$JAVA_HOME_21_X64/bin/java"
+          export SPORT_TEST_JAVA_HOME="$JAVA_HOME_21_X64"
+          ./gradlew :domain-model:test --tests 'com.programmesport.healtharchive.*' --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+          ./gradlew :data-local:testDebugUnitTest --tests '*ArchiveFingerprintEquivalenceTest' --tests '*ReviewedHealthPagesTest' --tests '*EncryptedArchiveTest' --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+          ./gradlew :app-ui:testDebugUnitTest --tests '*HealthPageOrderConvergenceTest' --tests '*HealthProjectionReliabilityTest' --tests '*HealthDenseConvergenceBenchmarkTest' --tests '*FunctionalConvergencePrivacyTest' --tests '*HealthFineSessionPerformanceTest' --tests '*HealthHistoryPlatform2027Test' --tests '*HealthMixedArchiveStressTest' --tests '*HealthMultiYearResumeTest' --tests '*HealthDenseHistory2027Test' --tests '*HealthPortableRecoveryTest' --tests '*HealthContentionConvergenceTest' --tests '*HealthAssistantJourney152Test' --tests '*HealthRestoreCleanupTest' --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+          python3 - <<'PYHEALTHHOST'
+          import hashlib,json,os,shutil,xml.etree.ElementTree as ET
+          from pathlib import Path
+          target=Path('build/reports/codex-beta-native/host');target.mkdir(parents=True,exist_ok=True)
+          phases=[]
+          for module,folder,expected in [('domain-model','test',111),('data-local','testDebugUnitTest',27),('app-ui','testDebugUnitTest',34)]:
+              suites=[]
+              for path in sorted(Path(module+'/build/test-results/'+folder).glob('TEST-*.xml')):
+                  root=ET.fromstring(path.read_bytes())
+                  row=dict(name=root.attrib['name'],**{k:int(root.attrib[k]) for k in ('tests','failures','errors','skipped')},cases=[c.attrib['name'] for c in root.findall('testcase')],junit_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+                  assert row['failures']==row['errors']==row['skipped']==0,row['name']
+                  shutil.copyfile(path,target/(module+'-'+path.name))
+                  suites.append(row)
+              count=sum(v['tests'] for v in suites);assert count==expected,(module,count)
+              phases.append(dict(module=module,tests=count,suites=suites))
+          shutil.copyfile('app-ui/build/reports/functional-convergence/health-dense.json',target/'health-dense.json')
+          result=dict(source_sha=os.environ['GITHUB_SHA'],jvm_tests=138,robolectric_tests=34,tests=172,failures=0,errors=0,skipped=0,phases=phases,native='Separate instrumentation receipt')
+          (target/'validation.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+          print('HEALTH_HOST_VALIDATION '+json.dumps(result,ensure_ascii=False))
+          PYHEALTHHOST
+      - name: Qualifier les parcours P6 et leurs frontières sur hôte
+        if: env.CODEX_NATIVE_CAMPAIGN == 'p6-functional'
+        timeout-minutes: 35
+        env:
+          P6_TOUR: '1'
+        run: |
+          set -euo pipefail
+          export SPORT_TEST_JAVA_HOME="$JAVA_HOME_21_X64"
+          python3 tools/le_chemin_c0/report.py --check
+          python3 -m unittest discover -s tools/le_chemin_c0
+          python3 -m unittest discover -s tools/assistant-bench/corpus/chemin-c1/c0-alignment -p 'test_*.py'
+          python3 -m unittest discover -s tools/assistant-bench/corpus/chemin-c5-preuves -p 'test_*.py'
+          python3 tools/assistant-bench/corpus/chemin-c5-protocoles/test_validate_protocoles.py
+          ./gradlew :engine-core:test --tests '*TrajectorySimulatorTest' --tests '*TrajectorySimulatorV2Test' --tests '*TrajectorySimulatorV3Test' --tests '*TrajectoryAdoptionMoveFreshnessTest' --tests '*TrajectoryP6PerformanceTest' --tests '*SportPlannerCivilTimePolicyTest' --tests '*SportPlannerP5CommitmentsTest' :experience-2027:test --tests '*P6ComparisonContinuityTest' --tests '*SimulationFutureAdapterTest' --tests '*FutureArmCorrespondanceTest' --tests '*LifeTimelineTest' :app-ui:testDebugUnitTest --tests '*TrajectorySimulationControllerTest' --tests '*P6FunctionalJourneyTest' --tests '*P6SurfaceCaptureTest' --tests '*SimulationP6JourneyTest' --tests '*FunctionalConvergencePrivacyTest' --tests '*WeeklyActionsP4Test' --tests '*TimelineP5ContinuityTest' --max-workers=2 --dependency-verification=strict --no-daemon --console=plain
+          python3 tools/native-durability/p6_host_receipt.py
+      - name: Qualifier les contrats P5 sur hôte
+        if: env.CODEX_NATIVE_CAMPAIGN == 'p5-continuity'
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          export SPORT_TEST_JAVA_HOME="$JAVA_HOME_21_X64"
+          python3 tools/le_chemin_c0/report.py --check
+          python3 -m unittest discover -s tools/le_chemin_c0
+          ./gradlew :engine-core:test --tests '*SportPlannerP5CommitmentsTest' --tests '*SportPlannerHorizonPastSlotsTest' --tests '*SportPlannerCivilTimePolicyTest' :experience-2027:test --tests '*LifeTimelineTest' --tests '*HealthAxesDurationTest' :app-ui:testDebugUnitTest --tests '*TimelineHealthBandTest' --tests '*TimelineP5ContinuityTest' --tests '*HealthProjectionReliabilityTest' --tests '*HealthFineSessionPerformanceTest' --tests '*HealthDenseConvergenceBenchmarkTest' --tests '*LifeThreadJourneyTest' --tests '*HealthPortableRecoveryTest' --tests '*HealthRestoreCleanupTest' --max-workers=2 --dependency-verification=strict --no-daemon --console=plain
+          python3 tools/native-durability/p5_host_receipt.py
+      - name: Construire les fixtures debug internes, sans Preview ni Release
+        timeout-minutes: 21
+        run: |
+          set -euo pipefail
+          ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+      - name: Vérifier les trois APK internes requis avant adb
+        id: verified_fixtures
+        run: python3 tools/native-durability/verify_fixtures.py --output build/reports/codex-beta-native/fixtures.json
+      - name: Préparer la production témoin avec le même pilote de test
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        run: |
+          set -euo pipefail
+          # Own the output directory before the bounded root-only cleanup writes a file.
+          mkdir -p build/reports/codex-beta-native/baseline
+          test -w build/reports/codex-beta-native/baseline
+          python3 tools/native-durability/prepare_health_baseline.py --destination "$RUNNER_TEMP/health-baseline" --output build/reports/codex-beta-native/baseline-source.json
+      - name: Compiler la production témoin sans optimisation
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        timeout-minutes: 21
+        working-directory: ${{ runner.temp }}/health-baseline
+        run: ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+      - name: Rétablir KVM et la marge disque après compilation du témoin
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        working-directory: ${{ runner.temp }}/health-baseline
+        run: |
+          set -euo pipefail
+          sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 tools/native-durability/prepare_runner_space.py --output "$GITHUB_WORKSPACE/build/reports/codex-beta-native/baseline/runner-space-post-build.json"
+          python3 tools/native-durability/prepare_disk.py --gradle-home "$GRADLE_USER_HOME" --output "$GITHUB_WORKSPACE/build/reports/codex-beta-native/baseline/disk-space.json"
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+      - name: Mesurer SQLCipher ART avant optimisation sur le même runner
+        id: baseline_measurement
+        # Qualify the current code independently even if the baseline fails.
+        # The final gate below still rejects a failed baseline; no masked success.
+        continue-on-error: true
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        timeout-minutes: 22
+        working-directory: ${{ runner.temp }}/health-baseline
+        run: |
+          set -euo pipefail
+          python3 tools/native-durability/verify_fixtures.py --output "$GITHUB_WORKSPACE/build/reports/codex-beta-native/baseline/fixtures.json"
+          python3 tools/native-durability/accelerated.py --campaign health-performance-baseline --output "$GITHUB_WORKSPACE/build/reports/codex-beta-native/baseline"
+      - name: Libérer le checkout témoin jetable après conservation des preuves
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        run: git worktree remove --force "$RUNNER_TEMP/health-baseline"
+      - name: Recevoir les tests hôte ciblés du Copilote et des décisions
+        if: env.CODEX_NATIVE_CAMPAIGN == 'experience-week-review' || env.CODEX_NATIVE_CAMPAIGN == 'functional-convergence'
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          test -x "$JAVA_HOME_21_X64/bin/java"
+          export SPORT_TEST_JAVA_HOME="$JAVA_HOME_21_X64"
+          ./gradlew :app-ui:testDebugUnitTest --tests '*AssistantConversationLayoutTest' --tests '*AssistantLifecyclePlatformTest' --tests '*AssistantThreadPlatformTest' --tests '*AssistantContextV2*' --tests '*WeekReview*' --tests '*WeeklyActionsP4Test' --tests '*FunctionalConvergenceRepositoryTest' --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+          python3 - <<'PYHOST'
+          import hashlib,json,os,xml.etree.ElementTree as ET
+          from pathlib import Path
+          expected={'FunctionalConvergenceRepositoryTest','AssistantConversationLayoutTest','AssistantLifecyclePlatformTest','AssistantThreadPlatformTest','AssistantContextV2JourneyTest','WeekReviewJourneyTest','WeeklyActionsP4Test'}
+          suites=[]
+          for path in sorted(Path('app-ui/build/test-results/testDebugUnitTest').glob('TEST-*.xml')):
+              root=ET.fromstring(path.read_bytes())
+              name=root.attrib['name'].rsplit('.',1)[-1]
+              assert name in expected,name
+              row=dict(name=name,**{key:int(root.attrib[key]) for key in ('tests','failures','errors','skipped')},
+                  xml_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                  cases=[dict(name=case.attrib['name'],seconds=float(case.attrib['time']),status='passed') for case in root.findall('testcase')])
+              assert row['failures']==row['errors']==row['skipped']==0,row['name']
+              assert len(row['cases'])==row['tests']
+              suites.append(row)
+          assert {row['name'] for row in suites}==expected
+          count=sum(row['tests'] for row in suites)
+          assert count==37,count
+          receipt=dict(schema=1,status='TARGETED_HOST_PASS',source_sha=os.environ['GITHUB_SHA'],tests=count,
+              failures=0,skipped=0,suites=suites,dependency_verification='strict',previous_4268='Retained, not replayed')
+          path=Path('build/reports/codex-beta-native/host-receipt.json')
+          path.parent.mkdir(parents=True,exist_ok=True)
+          path.write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n')
+          print('COPILOT_HOST_RECEIPT '+json.dumps(receipt,ensure_ascii=False))
+          PYHOST
+      - name: Préparer le disque et revérifier KVM
+        run: |
+          set -euo pipefail
+          # Compilation can consume the small margin that was sufficient before boot.
+          # Reuse the same bounded cleanup of unused .NET on this disposable runner.
+          sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 tools/native-durability/prepare_runner_space.py --output build/reports/codex-beta-native/runner-space-post-build.json
+          python3 tools/native-durability/prepare_disk.py --gradle-home "$GRADLE_USER_HOME" --output build/reports/codex-beta-native/disk-space.json
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+      - name: Recevoir les deux parcours Activity avant la campagne large
+        if: env.CODEX_NATIVE_CAMPAIGN == 'beta'
+        timeout-minutes: 15
+        run: python3 tools/native-durability/accelerated.py --campaign functional --output build/reports/codex-beta-native/functional-targeted
+      - name: Revérifier l’accès KVM entre les deux campagnes
+        if: env.CODEX_NATIVE_CAMPAIGN == 'beta'
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+      - name: Qualifier bibliothèque, plateforme, parcours Activity et Outdoor au SHA exact
+        if: env.CODEX_NATIVE_CAMPAIGN == 'beta'
+        timeout-minutes: 45
+        run: python3 tools/native-durability/accelerated.py --campaign beta --output build/reports/codex-beta-native
+      - name: Localiser le verrou du journal, seul puis après les classes précédentes
+        if: env.CODEX_NATIVE_CAMPAIGN == 'journal-order'
+        timeout-minutes: 20
+        run: python3 tools/native-durability/accelerated.py --campaign journal-order --output build/reports/codex-beta-native
+      - name: Recevoir le catalogue et les fiches depuis l’application installée
+        if: env.CODEX_NATIVE_CAMPAIGN == 'pedagogy-resources'
+        timeout-minutes: 8
+        run: python3 tools/native-durability/accelerated.py --campaign pedagogy-resources --output build/reports/codex-beta-native
+      - name: Recevoir stockage, natation, séance, migrations et Outdoor intégrés
+        if: env.CODEX_NATIVE_CAMPAIGN == 'multisport-convergence' || env.CODEX_NATIVE_CAMPAIGN == 'reliability-consolidated'
+        timeout-minutes: 45
+        run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native
+      - name: Recevoir la proposition conservée et le processus d'inférence
+        if: env.CODEX_NATIVE_CAMPAIGN == 'assistant-integration'
+        timeout-minutes: 15
+        run: python3 tools/native-durability/accelerated.py --campaign assistant-integration --output build/reports/codex-beta-native
+      - name: Recevoir le lot natif ciblé
+        if: env.CODEX_NATIVE_CAMPAIGN == 'assistant-repair' || env.CODEX_NATIVE_CAMPAIGN == 'outdoor-fidelity'
+        timeout-minutes: 10
+        run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native
+      - name: Mesurer l’historique fin
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-history-baseline' || env.CODEX_NATIVE_CAMPAIGN == 'health-initial-read'
+        timeout-minutes: 30
+        run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native
+      - name: Qualifier les parcours intégrés et capturer le relais Claude
+        # Collect the independent weekly native proof even when its host gate is red.
+        # The failed host step still makes the job fail; unverified APKs never run.
+        if: >-
+          (!cancelled() && steps.verified_fixtures.conclusion == 'success' && (env.CODEX_NATIVE_CAMPAIGN == 'experience-week-review' || env.CODEX_NATIVE_CAMPAIGN == 'functional-convergence' || env.CODEX_NATIVE_CAMPAIGN == 'functional-health-followup')) ||
+          (success() && (env.CODEX_NATIVE_CAMPAIGN == 'experience-captures' || env.CODEX_NATIVE_CAMPAIGN == 'experience-final' || env.CODEX_NATIVE_CAMPAIGN == 'experience-navigation-repair'))
+        timeout-minutes: 70
+        run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native
+      - name: Qualifier Santé optimisée et les parcours existants au même SHA
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        timeout-minutes: 30
+        run: python3 tools/native-durability/accelerated.py --campaign health-performance --output build/reports/codex-beta-native/optimized
+      - name: Qualifier uniquement le parcours P6 modifié sur Android API 34
+        if: env.CODEX_NATIVE_CAMPAIGN == 'p6-functional'
+        timeout-minutes: 20
+        run: python3 tools/native-durability/accelerated.py --campaign p6-functional --output build/reports/codex-beta-native/p6
+      - name: Qualifier uniquement le parcours P5 modifié
+        if: env.CODEX_NATIVE_CAMPAIGN == 'p5-continuity'
+        run: python3 tools/native-durability/accelerated.py --campaign p5-continuity --output build/reports/codex-beta-native/p5
+      - name: Comparer les preuves natives complètes sans mélanger les SHA
+        if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        env:
+          BASELINE_OUTCOME: ${{ steps.baseline_measurement.outcome }}
+        run: |
+          set -euo pipefail
+          test "$BASELINE_OUTCOME" = "success"
+          python3 tools/native-durability/compare_health.py --root build/reports/codex-beta-native
+      - name: Résumer les preuves terminales et les limites
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for name in ('fixtures.json', 'host-receipt.json', 'runner-space.json', 'position-probe.json', 'preflight/accelerated.json', 'accelerated.json', 'outdoor/outdoor-strict-receipt.json'):
+              p=Path('build/reports/codex-beta-native')/name
+              if p.is_file():
+                  print(name, json.dumps(json.loads(p.read_text()), ensure_ascii=False))
+          for p in sorted(Path('build/reports/codex-beta-native').glob('**/*results.json')):
+              r=json.loads(p.read_text())
+              print('NATIVE_RESULT', str(p.relative_to(Path('build/reports/codex-beta-native'))), json.dumps(r, ensure_ascii=False))
+          for pattern in ('**/read-profile.json','**/fine-history.json','**/process-read.json'):
+              for p in sorted(Path('build/reports/codex-beta-native').glob(pattern)):
+                  print('NATIVE_HEALTH_METADATA',str(p.relative_to(Path('build/reports/codex-beta-native'))),json.dumps(json.loads(p.read_text()),ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: codex-beta-native-evidence
+          retention-days: 3
+          if-no-files-found: error
+          # Aucun APK, keystore, base ou image de disque : preuves du banc uniquement.
+          path: |
+            build/reports/codex-beta-native/**/*.json
+            build/reports/codex-beta-native/host/*.xml
+            build/reports/codex-beta-native/host/captures/*.png
+            build/reports/codex-beta-native/experience-captures/captures/*.png
+      - name: Effacer le SDK éphémère
+        if: always()
+        run: rm -f "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"
+
+      - name: Conserver les APK internes de recette, jamais une Release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ always() && steps.verified_fixtures.outcome == 'success' }}
+        with:
+          name: experience-2027-internal-debug-lab
+          retention-days: 7
+          path: |
+            app-ui/build/outputs/apk/debug/*.apk
+            app-ui/build/outputs/apk/androidTest/debug/*.apk

@@ -1,0 +1,31 @@
+{
+  "baseline_sha": "1c5c8d429a2cf3338a528d8d8c6e7c2735119e45",
+  "runtime_enabled": false,
+  "dispatch_enabled": false,
+  "C2": "CLOSED",
+  "scope": "P5 CW-UX27-005 existing daily health and declared commitments only; no conceptual admission",
+  "reviewed_files_sha256": {
+    ".github/workflows/codex-convergence-candidate.yml": "1b195bad6c7c18d244b60b797303dff9fe4a45e0d1f5ab496debd9323d6f20a9",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt": "9b5c6d47af959ebfb5b3ed522deb83ad36798a62c09e36e4ad8644cac8fef3fe",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricPersistentCache.kt": "f660593251ad4745cce9ae4acb57b5fa79cd8bcd2d36f1e7b946db7d9daa751a",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricReading.kt": "f66d61c1f14ee139be08a2fa70fdc4197dafddfa21facf63d86c6e2eab828065",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt": "9ee59ca354f53f7962d634052fbea852ad06f088cc8a4ec9d8c73cd626f3b74f",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningBinding.kt": "ce2f7e6983f4c9d6025e0d0a0d50be2d8d6e0da021cca7da329b40420db0afec",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Timeline2027.kt": "a2ffa9c6515a7fea4d85dda6cd49729498c94ad4d1224b1f7c825ae8024d3530",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/TimelineHealthBand.kt": "15215ab4ad69fc30291aef88dcedd7562f4f392845424476101ef6bfe7a395aa",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/TimelineP5ContinuityTest.kt": "0fa3041f02c3aced5c7cdd97e7adf222fe8634a2c528da38ae85791fcf67331d",
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataFiles.kt": "72802cb65b9ab52cf334b18594266af4132a8cad19d4c425f90e962d9e6c2e6a",
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt": "47e82674fb7a1306d3181c5da46325cd8bd68521617c606aaaf21d7f69124627",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerP5CommitmentsTest.kt": "8d23084ce5755c7221f6fa4154285a25227404b51daaae572ba366e296e6b55e",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthDaily.kt": "99044901a6a52ec172e18fc84c54cc7f275ae0b0d87172df00061fb8d149a810",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSeries.kt": "e7c57ca36e1e1edb5dd9b02bee6ef8a453162a87afb510ff61f0faa9305ca78b",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/timeline/LifeTimeline.kt": "fcb03e9ba9f73e58aca53c1541d9a578983b9f6e45841fcd3737c10f6df0f267",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthAxesDurationTest.kt": "02b4e9928e15e7dd2dec8a738e360d7ecf69f3798858f8f8f46ece8b5b0768ed",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/timeline/LifeTimelineTest.kt": "a6895c7cf0ad98c4c8ec1baff1ab59873c56b806e3299c0d25ab850f97cf9ef7",
+    "tools/le_chemin_c0/report.py": "fed5c2d51fe46ba83fc32ad2257b1d63625c8f7731d70ab2c451bc8f541418aa",
+    "tools/le_chemin_c0/test_p5_reception.py": "62c16bc7e875e7e31cbb7df773a292f79930f9744b82106ac4e44812efe29d19",
+    "tools/native-durability/accelerated.py": "f185d27daeedec7c51a891845d861fa072e7c8ade4b8fba1cc2e070a52915f4c",
+    "tools/native-durability/p5_host_receipt.py": "a8d68239eb3c91b5d1f365a0025ea65354b73239b0b70948baca44d85fd60860",
+    "tools/native-durability/test_p5_plan.py": "ed7d58c422a62f789cf793a035b78d262d52bd9506eafa754b716930ef2507f0"
+  }
+}

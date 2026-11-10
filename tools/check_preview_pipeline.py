@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Fail-closed structural policy for this repository's Preview workflow.
+
+Deliberately not a general Actions parser. YAML/schema validation is separate.
+"""
+from pathlib import Path
+import re
+
+SIGN_IF = "${{ success() && needs.preflight.result == 'success' && needs.lint.result == 'success' && needs.tests.result == 'success' && needs.preflight.outputs.validation_only == 'false' && needs.preflight.outputs.publish_release == 'false' && needs.preflight.outputs.diagnostic == 'none' }}"
+MODULE_TASKS = (':domain-model:test', ':engine-core:test', ':content:test',
+                ':experience-2027:test', ':exercise-visual-2027:test', ':editorial-2027:test',
+                ':connectors:testDebugUnitTest', ':data-local:testDebugUnitTest', ':app-ui:testDebugUnitTest')
+
+
+def jobs(text):
+    body = text.split('\njobs:\n', 1)[1]
+    matches = list(re.finditer(r'^  ([\w-]+):\n', body, re.M))
+    return {m[1]: body[m.end():matches[i+1].start() if i+1 < len(matches) else len(body)]
+            for i, m in enumerate(matches)}
+
+
+def inspect(text):
+    errors = []
+    def require(ok, label):
+        if not ok:
+            errors.append(label)
+    j = jobs(text)
+    require(set(j) == {'preflight', 'lint', 'tests', 'build-preview', 'summary', 'diagnostic'}, 'unexpected-jobs')
+    if errors:
+        return errors
+    head = text.split('\njobs:\n')[0]
+    require('secrets.' not in head and 'SPORT_PREVIEW_' not in head, 'global-signing-secret')
+    push = re.search(r'(?ms)^  push:\n(.*?)(?=^  \w|\Z)', head)
+    require(push is not None and push[1] ==
+            "    branches: ['codex/convergence-experience-20261102']\n"
+            "    paths: ['docs/evidence/private-final/claude-review.json']\n", 'single-d56-receipt-push')
+    require('  workflow_dispatch:\n' in head, 'explicit-dispatch-preserved')
+    request = re.search(r'(?ms)^      - name: Normaliser la demande explicite de Preview de recette\n(.*?)(?=^      - |\Z)', j['preflight'])
+    request_body = request[1] if request else ''
+    for proof in ('        id: request\n', 'case "$GITHUB_EVENT_NAME" in',
+                  'test "$GITHUB_REF" = refs/heads/codex/convergence-experience-20261102 || exit 1',
+                  "*'[d56-preview-acceptance]'*) ;;",
+                  "*) echo 'Push sans demande explicite de Preview D-56.' >&2; exit 1 ;;",
+                  '[[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1', 'source_ref="$GITHUB_SHA"',
+                  'diagnostic=none', 'validation_only=false', 'publish_release=false',
+                  'sdk_blob=cc5663cca21cae8b2acf1f0558b98d3bb574bbb8', 'workflow_dispatch)',
+                  'source_ref="$REQUEST_SOURCE_REF"', 'test -n "$source_ref"',
+                  'case "$validation_only" in true|false)', 'case "$publish_release" in true|false)',
+                  '>> "$GITHUB_OUTPUT"'):
+        require(proof in request_body, 'normalized-request:' + proof)
+    require('inputs.' not in text.replace(request[0], '') if request else False,
+            'raw-inputs-only-in-normalization')
+    for key in ('source_ref', 'diagnostic', 'validation_only', 'publish_release', 'sdk_blob'):
+        require('      ' + key + ': ${{ steps.request.outputs.' + key + ' }}\n' in j['preflight'],
+                'normalized-preflight-output:' + key)
+    require('    if: ' + SIGN_IF + '\n' in j['build-preview'], 'signature-gate')
+    require('    needs: [preflight, lint, tests]\n' in j['build-preview'], 'signature-needs')
+    for name in ('lint', 'tests'):
+        require('    needs: preflight\n' in j[name] and "    if: ${{ needs.preflight.outputs.diagnostic == 'none' }}\n" in j[name], 'parallel-' + name)
+    for name, body in j.items():
+        if name != 'build-preview':
+            require('SPORT_PREVIEW_' not in body and 'preview.keystore' not in body, 'secret-in-' + name)
+            require(':assemblePreview' not in body and 'apksigner' not in body, 'signing-in-' + name)
+        if name != 'summary':
+            for proof in ('ref: ${{ github.sha }}', 'fetch-depth: 0', 'fetch-tags: true',
+                          'persist-credentials: false', 'test "$WORKFLOW_SHA" = "$GITHUB_SHA"',
+                          'test "$resolved" = "$GITHUB_SHA"',
+                          'test "$WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/build-preview.yml@$GITHUB_REF"',
+                          'tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA"',
+                          'tools/check_repository.py --history --output', 'tools/check_ci_supply_chain.py',
+                          'tools/prepare_samsung_ci_sdk.py'):
+                require(proof in body, name + ':missing-' + proof)
+            require(body.find('tools/check_repository.py --history') < body.find('tools/prepare_samsung_ci_sdk.py'), name + ':sdk-before-audit')
+            require('if: always()' in body and 'rm -f "$RUNNER_TEMP/' in body, name + ':cleanup')
+        if name in ('lint', 'tests', 'build-preview', 'diagnostic'):
+            require('java-version: \'21\'' in body and 'cache-disabled: true' in body, name + ':toolchain')
+            dependency_flags = ("'--dependency-verification=strict'", "'--no-daemon'", "'--no-build-cache'") if name == 'tests' else ('--dependency-verification=strict --no-daemon --no-build-cache',)
+            require(all(flag in body for flag in dependency_flags), name + ':dependency-verification')
+    require('./gradlew :app-ui:lintPreview ' in j['lint'] and ':app-ui:lintPreview' not in j['build-preview'], 'preview-lint-isolated')
+    delta = j['tests']
+    require('- run: ./gradlew' not in delta, 'no-unobserved-secondary-test-command')
+    require(':app-ui:testDebugUnitTest' in delta and "'-PrequireSamsungSdk=true'" in delta, 'samsung-delta-task')
+    require(all(task not in delta for task in MODULE_TASKS if task != ':app-ui:testDebugUnitTest'), 'no-second-full-campaign')
+    for proof in ('app-ui/src/samsungTest/kotlin', 'connectors/src/samsungHealthTest/kotlin',
+                  'com.programmesport.adaptive.HealthSyncReadablePageTest', 'D57_CAPTURES_DIR',
+                  'Incomplete synthetic D57 captures', 'preview-synthetic-review/d57/*.png',
+                  "command.extend(['--tests', selector])", 'seen != set(selectors)',
+                  "scope='samsung-delta'", "sdkMode='officialSamsung'",
+                  "'build/reports/ci/samsung-delta/result.json'", "modules={'app-ui': counts}",
+                  "subprocess.run(command, check=True)"):
+        require(proof in delta, 'samsung-delta:' + proof)
+    require('tools/health_gate_report.py' not in delta and 'preview_test_receipt.py export' not in delta,
+            'delta-cannot-relabel-local-full')
+    diagnostic = j['diagnostic']
+    require("github.event_name == 'workflow_dispatch' && needs.preflight.outputs.diagnostic != 'none' && needs.preflight.outputs.validation_only == 'true' && needs.preflight.outputs.publish_release == 'false'" in diagnostic, 'diagnostic-safe-condition')
+    require('tools/preview_test_receipt.py' not in diagnostic and 'tools/health_gate_report.py' not in diagnostic and 'outputs:' not in diagnostic, 'diagnostic-cannot-attest')
+    require('fail-fast: false' in diagnostic and 'timeout-minutes: 20' in diagnostic, 'diagnostic-budget')
+    require('CoachJourneyTest' in diagnostic and 'EditorialExportRelayTest' in diagnostic, 'diagnostic-classes')
+    require('--tests' in j['tests'], 'samsung-delta-must-select-only-added-tests')
+    require("'--continue'" in j['tests'], 'samsung-delta-must-collect-independent-failures')
+    for name in ('tests', 'diagnostic'):
+        require('tools/ci-test-observer.gradle' in j[name] and 'tools/ci_gradle_watch.py' in j[name], name + ':bounded-observation')
+        require('build/reports/ci/**' in j[name] and 'if: always()' in j[name], name + ':partial-evidence')
+    require("'tools/ci_gradle_watch.py', '--mode', 'samsung-delta'" in j['tests'], 'samsung-delta-observation')
+    require('tools/ci_gradle_watch.py --mode diagnostic' in diagnostic, 'diagnostic-scope')
+    sign = j['build-preview']
+    require('tools/preview_test_receipt.py import-d56' in sign and sign.find('tools/preview_test_receipt.py import-d56') < sign.find('secrets.SPORT_PREVIEW_KEYSTORE_BASE64'), 'receipt-before-key')
+    require('continue-on-error:' not in sign, 'delivery-must-fail')
+    for name in ('preflight', 'build-preview'):
+        require('test "$PUBLISH_RELEASE" = false' in j[name] and 'test "$GITHUB_REF" = refs/heads/codex/convergence-experience-20261102' in j[name], name + ':dispatch-guard')
+    preflight = j['preflight']
+    visa = 'python3 tools/verify_private_final_review.py --expected-sha "$GITHUB_SHA" --expected-ref "$GITHUB_REF" --purpose d56-preview-acceptance'
+    require(visa in preflight, 'final-claude-visa')
+    require("        if: steps.request.outputs.validation_only == 'false'\n        shell: bash\n        run: |\n          set -euo pipefail\n          " + visa in preflight, 'final-visa-cannot-be-skipped')
+    require('continue-on-error:' not in preflight, 'preflight-must-fail')
+    for proof in ('tools/audit_apk_security.py', 'tools/check_samsung_recipe_apk.py',
+                  'tools/ci_artifact_provenance.py record', 'tools/ci_artifact_provenance.py select',
+                  'df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f'):
+        require(proof in sign, 'missing-apk-proof:' + proof)
+    require('gh release' not in text and 'contents: write' not in text, 'release-or-write')
+    return errors
+
+
+if __name__ == '__main__':
+    failures = inspect((Path(__file__).resolve().parents[1] / '.github/workflows/build-preview.yml').read_text())
+    for failure in failures:
+        print('::error::' + failure)
+    print('Preview pipeline: ' + ('FAIL' if failures else 'OK'))
+    raise SystemExit(bool(failures))

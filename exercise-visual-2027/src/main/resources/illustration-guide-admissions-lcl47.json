@@ -1,0 +1,34 @@
+{
+  "sourceSha": "98d6530d8eabad2ed638a73a1f6509d42195bf4e",
+  "historicalRegisterSha256": "83a9c6f58faccf5d2cf7b3c3b48c0876864e2d54bf72117e3f2b25a44f5d9f9e",
+  "entries": {
+    "farmer": {
+      "show": "GUIDE",
+      "reasonFr": "Réception finale biblio 2026-10-28 : foulée, appuis et consignes corrigés sur primitives 2D/3D. Revue technique synthétique, pas validation professionnelle. SYNTHESIS_UNREVIEWED.",
+      "issuesFr": [
+        "CORRIGÉ 2026-10-28 — Foulée : séparation max ~22 cm (petits pas), plus de grand écart ~70°.",
+        "CORRIGÉ 2026-10-28 — Appuis : plant 3D (talon/avant-pied au sol, gap < 0,6 u) ; invariants OK sur 0..1.",
+        "CORRIGÉ 2026-10-28 — Consignes : cycle de marche avant ; fin = s'arrêter et poser (plus de « mêmes appuis » / retour à reculons).",
+        "CORRIGÉ 2026-10-28 — Setting3 gait : « Petits pas », explicite « pas un retour à reculons ».",
+        "Reste pédagogique : le croquis illustre un cycle (phase 1 = même rôle d'appui qu'au départ, bassin avancé) — pas une pose des charges séparée en animation."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "CORRECTED",
+      "reviewed": "Grokbot réception finale, 28 octobre 2026 — planches docs/evidence/grokbot/biblio-guides-20261028/"
+    },
+    "db_step_up": {
+      "show": "GUIDE",
+      "reasonFr": "Réception finale biblio 2026-10-28 : marche basse, appuis, hanche et swing corrigés sur primitives 2D/3D. Revue technique synthétique, pas validation professionnelle. SYNTHESIS_UNREVIEWED.",
+      "issuesFr": [
+        "CORRIGÉ 2026-10-28 — Box ~23 cm (BOX_H=120) ; légende « marche basse » alignée.",
+        "CORRIGÉ 2026-10-28 — Pied libre sous la hanche (trailFloorX=500, pas fente) ; genou trail sans hyperextension (Limits3 OK).",
+        "CORRIGÉ 2026-10-28 — Bassin nettement au-dessus du plateau au départ (pelvis–box > 250 mm).",
+        "CORRIGÉ 2026-10-28 — Plant trail sol puis box ; swing dorsi ≤ 35° (Limits3 max 45°) ; pas de chevauchement inventé du bord.",
+        "CORRIGÉ 2026-10-28 — Invariants3 OK densément 0..1 (os, contacts, symétrie, Limits3)."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "CORRECTED",
+      "reviewed": "Grokbot réception finale, 28 octobre 2026 — planches docs/evidence/grokbot/biblio-guides-20261028/"
+    }
+  }
+}
