@@ -660,6 +660,20 @@ object Motions3D {
         StrictPress3D, Dips3D, GobletSquat3D,
         DeadHang3D, BulgarianSplit3D, BearCrawl3D, HangingKnee3D,
         SledPush3D, SledPull3D,
+        // Lot L-CL-48 : trois exercices sans guide, choisis par fréquence dans les modèles de séances.
+        BodySquat3D, ScapPull3D, Walk3D,
+        // Lot L-CL-49 : cinq exercices sans guide, choisis par fréquence puis par ordre alphabétique.
+        Calf3D, DiamondPushUp3D,
+        // Lot L-CL-50 : lot 5, reprises et nouveaux exercices.
+        BarCurl3D, BicepsCurl3D, BoxSquat3D, FrontRaise3D, HipHinge3D,
+        // Reprises du lot 5 : bird_dog et db_lunge, corrigees sur le moteur 3D.
+        BirdDog3D, DbLunge3D,
+        // Lot L-CL-51 : trois nouveaux exercices sans guide.
+        DbPress3D, GoodMorning3D, TricepsPushdown3D,
+        // Lot L-CL-52 : lot 7, cinq mobilités sans guide.
+        Ankle3D, Breathing3D, WallSlide3D, LegSwing3D, CatCow3D,
+        // Lot L-CL-53 : lot 8, cinq exercices sans guide.
+        KbSwing3D, HipStretch3D, DeadBug3D, Bridge3D, SitStand3D,
     )
     /**
      * Ancien parking L-CL-42 « études » : vide depuis L-CL-43 (bulgarian_split / db_step_up
