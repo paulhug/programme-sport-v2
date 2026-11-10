@@ -18,7 +18,7 @@ Tu as beaucoup de capacité et nous ne sommes pas pressés. On vise donc **le ni
 Pas d'urgence, mais **pas de pause non plus** : tu enchaînes les lots tant qu'il en reste, sans attendre d'instruction. `ETAT.md` doit avancer chaque jour où tu es actif. Un lot ne se termine pas sur un rapport : il se termine sur des guides livrés, et le suivant commence aussitôt.
 
 ## Où travailler
-- Branche **`v2/illustrations-minimax`**, créée depuis `v2/programme-sport-v2`. Une PR par lot vers `v2/programme-sport-v2`, **jamais** vers la V1.
+- Dépôt **`paulhug/programme-sport-v2`**, branche **`v2/illustrations-minimax`** (lots 1 à 6 déjà repris). Une PR par lot vers `main` de ce dépôt, **jamais** vers la V1.
 - Sur cette branche, tu peux modifier le module `exercise-visual-2027` (mouvements Kotlin, guides JSON) : elle ne sera jamais fusionnée dans la V1.
 
 ## Les modèles à suivre

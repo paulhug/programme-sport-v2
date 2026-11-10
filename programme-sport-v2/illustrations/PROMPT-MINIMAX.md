@@ -16,11 +16,11 @@ Programme Sport est une application Android personnelle de sport et de santé (K
 Créer des **guides animés** pour les exercices qui n'en ont pas, au niveau de qualité des 16 guides déjà validés. Il y a environ 190 exercices sans guide. Tu en fais **le plus possible, bien faits**, sans limite de temps.
 
 ## 4. Où tu travailles (règles Git, impératives)
-1. Dépôt `paulhug/programme-sport`. Base : la branche **`v2/programme-sport-v2`**.
-2. Crée ta branche **`v2/illustrations-minimax`** depuis `v2/programme-sport-v2`, et travaille uniquement dessus.
+1. **Depuis le 10 novembre 2026 : dépôt `paulhug/programme-sport-v2`**, base `main`. L'ancien emplacement (`programme-sport`, branche `v2/programme-sport-v2`) est figé : n'y pousse plus rien.
+2. Ta branche **`v2/illustrations-minimax`** existe déjà dans ce dépôt, avec tous tes lots 1 à 6. Reprends-la (`git fetch origin v2/illustrations-minimax`) et travaille uniquement dessus.
 3. Commite après **chaque exercice terminé**, et pousse au moins **à la fin de chaque lot**.
-4. À la fin de chaque lot, ouvre (ou mets à jour) **une seule PR** de `v2/illustrations-minimax` vers `v2/programme-sport-v2`. Ne la fusionne pas toi-même.
-5. **Jamais** de commit, de PR ou de fusion vers `main`, `codex/*`, `ccr-*` ou toute autre branche. Cette branche V2 est hermétique : elle n'entrera pas dans la version en cours de livraison.
+4. À la fin de chaque lot, ouvre (ou mets à jour) **une seule PR** de `v2/illustrations-minimax` vers `main` de `programme-sport-v2`. Ne la fusionne pas toi-même.
+5. **Jamais** de commit ni de fusion directe sur `main`, ni rien vers le dépôt `programme-sport` (V1), `codex/*`, `ccr-*` ou toute autre branche. Cette branche V2 est hermétique : elle n'entrera pas dans la version en cours de livraison.
 6. Jamais de `push --force`, de `reset` destructeur ou de suppression de branche.
 
 ## 5. Comprendre comment un guide est fait
